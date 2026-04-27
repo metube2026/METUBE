@@ -1,5 +1,3 @@
-# METUBE
-La música que me gusta
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -31,16 +29,17 @@ input[type=range].prog::-webkit-slider-thumb{-webkit-appearance:none;width:13px;
 .p-info{flex:1;min-width:0}
 .p-title{font-size:0.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-artist{font-size:0.75rem;color:var(--muted);margin-top:2px}
-.p-fav{font-size:18px;cursor:pointer;transition:transform 0.15s;flex-shrink:0;line-height:1}
+.p-fav{font-size:18px;cursor:pointer;transition:transform 0.15s;flex-shrink:0;line-height:1;background:none;border:none;color:rgba(255,255,255,0.2);padding:0}
 .p-fav:hover{transform:scale(1.2)}
 .p-fav.on{color:var(--red)}
 .p-fav.off{color:rgba(255,255,255,0.2)}
 .controls{display:flex;align-items:center;gap:8px}
 .c-btn{background:transparent;border:none;color:rgba(255,255,255,0.5);cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:color 0.15s,background 0.15s}
 .c-btn:hover{color:#fff;background:rgba(255,255,255,0.07)}
-.play-btn{width:42px;height:42px;background:var(--red);border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s,transform 0.1s}
+.play-btn{width:42px;height:42px;background:var(--red);border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s,transform 0.1s;font-size:0}
 .play-btn:hover{background:var(--red2);transform:scale(1.06)}
 .play-btn:active{transform:scale(0.96)}
+.play-btn svg{width:18px;height:18px}
 .vol-row{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .vol-row svg{opacity:0.4}
 input[type=range].vol{width:72px;height:3px;-webkit-appearance:none;background:rgba(255,255,255,0.12);border-radius:2px;outline:none;cursor:pointer}
@@ -79,9 +78,12 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
 .track-title{font-size:0.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .track-artist{font-size:0.73rem;color:var(--muted);margin-top:2px}
 .track-genre{font-size:0.67rem;padding:2px 8px;border-radius:2px;font-weight:700;text-transform:uppercase;flex-shrink:0;letter-spacing:0.3px}
+.track-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
 .track-fav{font-size:15px;cursor:pointer;transition:transform 0.15s;flex-shrink:0;color:rgba(255,255,255,0.18);background:none;border:none;padding:0}
 .track-fav:hover{transform:scale(1.3)}
 .track-fav.on{color:var(--red)}
+.track-delete{font-size:14px;cursor:pointer;transition:transform 0.15s,color 0.15s;flex-shrink:0;color:rgba(255,255,255,0.2);background:none;border:none;padding:0}
+.track-delete:hover{transform:scale(1.3);color:#ff4444}
 .empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:0.88rem}
 
 /* FAB */
@@ -104,6 +106,10 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
 .btn-cancel:hover{color:var(--text)}
 .btn-save{flex:2;background:var(--red);border:none;color:#fff;padding:9px;border-radius:2px;cursor:pointer;font-size:0.8rem;font-weight:700;text-transform:uppercase;transition:background 0.15s}
 .btn-save:hover{background:var(--red2)}
+
+/* SVG ICONS */
+.play-icon{fill:white}
+.pause-icon{fill:white}
 </style>
 </head>
 <body>
@@ -130,15 +136,16 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
         <div class="p-title" id="p-title">Ninguna canción seleccionada</div>
         <div class="p-artist" id="p-artist">Elige una canción para comenzar</div>
       </div>
-      <span class="p-fav off" id="p-fav" onclick="toggleFav()">♥</span>
+      <button class="p-fav off" id="p-fav" onclick="toggleFav()">♥</button>
       <div class="controls">
-        <button class="c-btn" onclick="prevTrack()">
+        <button class="c-btn" onclick="prevTrack()" title="Anterior">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
         </button>
-        <button class="play-btn" onclick="togglePlay()">
-          <svg id="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+        <button class="play-btn" id="playBtn" onclick="togglePlay()" title="Play/Pausa">
+          <svg class="play-icon" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+          <svg class="pause-icon" style="display:none" viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
-        <button class="c-btn" onclick="nextTrack()">
+        <button class="c-btn" onclick="nextTrack()" title="Siguiente">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm2.5-6 5.5 3.93V8.07L8.5 12zM16 6h2v12h-2z"/></svg>
         </button>
       </div>
@@ -186,7 +193,7 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
         <option>Latina</option><option>Clásica</option>
       </select>
     </div>
-    <div class="field"><label>URL de audio (.mp3 / .ogg)</label><input id="f-url" placeholder="https://..."></div>
+    <div class="field"><label>URL de audio (.mp3 / .ogg / .m4a)</label><input id="f-url" placeholder="https://..."></div>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
       <button class="btn-save" onclick="saveTrack()">Guardar</button>
@@ -199,22 +206,32 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
 const GENRES=["Todos","Pop","Rock","Hip-Hop","Electrónica","Jazz","Reggaeton","Latina","Clásica","Favoritos"];
 const COLORS={Pop:"#6366f1",Rock:"#ff0000","Hip-Hop":"#f59e0b",Electrónica:"#06b6d4",Jazz:"#8b5cf6",Reggaeton:"#10b981",Latina:"#ec4899",Clásica:"#a78bfa"};
 const EMOJI={Pop:"🎤",Rock:"🎸","Hip-Hop":"🎧",Electrónica:"🎛",Jazz:"🎷",Reggaeton:"🔥",Latina:"💃",Clásica:"🎻"};
+const STORAGE_KEY="metube_tracks";
 
-let tracks=[
-  {id:1,title:"Blinding Lights",artist:"The Weeknd",genre:"Pop",url:"",fav:false},
-  {id:2,title:"Bohemian Rhapsody",artist:"Queen",genre:"Rock",url:"",fav:false},
-  {id:3,title:"SICKO MODE",artist:"Travis Scott",genre:"Hip-Hop",url:"",fav:false},
-  {id:4,title:"Levels",artist:"Avicii",genre:"Electrónica",url:"",fav:false},
-  {id:5,title:"Take Five",artist:"Dave Brubeck",genre:"Jazz",url:"",fav:true},
-  {id:6,title:"Con Calma",artist:"Daddy Yankee",genre:"Reggaeton",url:"",fav:false},
-  {id:7,title:"La Bamba",artist:"Ritchie Valens",genre:"Latina",url:"",fav:false},
-  {id:8,title:"Fur Elise",artist:"Beethoven",genre:"Clásica",url:"",fav:false},
-  {id:9,title:"Shape of You",artist:"Ed Sheeran",genre:"Pop",url:"",fav:true},
-  {id:10,title:"Welcome to the Jungle",artist:"Guns N Roses",genre:"Rock",url:"",fav:false},
-];
-
-let curGenre="Todos",curIdx=-1,curList=[],isPlaying=false,seeking=false,query="";
+let tracks=[],curGenre="Todos",curIdx=-1,curList=[],isPlaying=false,seeking=false,query="";
 const audio=document.getElementById("audio");
+
+// CARGAR DATOS DEL LOCALSTORAGE
+function loadTracks(){
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(saved){
+    try{
+      tracks=JSON.parse(saved);
+    }catch(e){
+      tracks=[{id:Date.now(),title:"Soul Makossa",artist:"Manu Dibango",genre:"Latina",url:"https://archive.org/download/soul-makossa-manu-dibango-original/Soul%20Makossa%20-%20Manu%20Dibango%20%28Original%29.m4a",fav:false}];
+      saveTracks();
+    }
+  }else{
+    tracks=[{id:Date.now(),title:"Soul Makossa",artist:"Manu Dibango",genre:"Latina",url:"https://archive.org/download/soul-makossa-manu-dibango-original/Soul%20Makossa%20-%20Manu%20Dibango%20%28Original%29.m4a",fav:false}];
+    saveTracks();
+  }
+}
+
+// GUARDAR EN LOCALSTORAGE
+function saveTracks(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(tracks));
+}
+
 const fmt=s=>{if(!s||isNaN(s))return"0:00";const m=Math.floor(s/60),sc=Math.floor(s%60);return m+":"+(sc<10?"0":"")+sc;};
 const filteredList=()=>{
   let b=curGenre==="Todos"?[...tracks]:curGenre==="Favoritos"?tracks.filter(t=>t.fav):tracks.filter(t=>t.genre===curGenre);
@@ -246,7 +263,10 @@ function renderList(){
         <div class="track-artist">${t.artist}</div>
       </div>
       <span class="track-genre" style="background:${col}18;color:${col}">${t.genre}</span>
-      <button class="track-fav${t.fav?" on":""}" onclick="favItem(event,${gi})">${t.fav?"♥":"♡"}</button>
+      <div class="track-actions">
+        <button class="track-fav${t.fav?" on":""}" onclick="favItem(event,${gi})" title="Favorito">${t.fav?"♥":"♡"}</button>
+        <button class="track-delete" onclick="deleteTrack(event,${gi})" title="Eliminar">🗑️</button>
+      </div>
     </div>`;
   }).join("");
 }
@@ -255,8 +275,8 @@ function setGenre(g){curGenre=g;renderTabs();renderList();}
 
 function playAt(i){
   const t=curList[i];curIdx=tracks.indexOf(t);
-  if(t.url){audio.src=t.url;audio.play().catch(()=>{});}else{audio.pause();audio.src="";}
-  isPlaying=!!t.url;updatePlayerUI();renderList();
+  if(t.url){audio.src=t.url;audio.play().catch(()=>{});isPlaying=true;}else{audio.pause();audio.src="";isPlaying=false;}
+  updatePlayerUI();renderList();
 }
 
 function updatePlayerUI(){
@@ -268,21 +288,44 @@ function updatePlayerUI(){
   document.getElementById("p-artist").textContent=t.artist;
   const pf=document.getElementById("p-fav");
   pf.textContent=t.fav?"♥":"♡";pf.className="p-fav "+(t.fav?"on":"off");
-  document.getElementById("play-icon").setAttribute("points",isPlaying?"6,19 10,19 10,5 6,5 M14,5 18,5 18,19 14,19":"5,3 19,12 5,21");
+  updatePlayButton();
+}
+
+function updatePlayButton(){
+  const playIcon=document.querySelector(".play-icon");
+  const pauseIcon=document.querySelector(".pause-icon");
+  if(isPlaying){
+    playIcon.style.display="none";
+    pauseIcon.style.display="block";
+  }else{
+    playIcon.style.display="block";
+    pauseIcon.style.display="none";
+  }
 }
 
 function togglePlay(){
   if(curIdx<0){if(tracks.length)playAt(0);return;}
   if(audio.src&&audio.src!==location.href){isPlaying?audio.pause():audio.play().catch(()=>{});isPlaying=!isPlaying;}
   else isPlaying=!isPlaying;
-  document.getElementById("play-icon").setAttribute("points",isPlaying?"6,19 10,19 10,5 6,5 M14,5 18,5 18,19 14,19":"5,3 19,12 5,21");
+  updatePlayButton();
   renderList();
 }
 
 function nextTrack(){const li=filteredList();if(!li.length)return;const ci=li.indexOf(tracks[curIdx]);playAt((ci+1)%li.length);}
 function prevTrack(){const li=filteredList();if(!li.length)return;const ci=li.indexOf(tracks[curIdx]);playAt((ci-1+li.length)%li.length);}
-function toggleFav(){if(curIdx<0)return;tracks[curIdx].fav=!tracks[curIdx].fav;updatePlayerUI();renderList();}
-function favItem(e,idx){e.stopPropagation();tracks[idx].fav=!tracks[idx].fav;if(curIdx===idx)updatePlayerUI();renderList();}
+function toggleFav(){if(curIdx<0)return;tracks[curIdx].fav=!tracks[curIdx].fav;saveTracks();updatePlayerUI();renderList();}
+function favItem(e,idx){e.stopPropagation();tracks[idx].fav=!tracks[idx].fav;saveTracks();if(curIdx===idx)updatePlayerUI();renderList();}
+
+function deleteTrack(e,idx){
+  e.stopPropagation();
+  if(confirm(`¿Eliminar "${tracks[idx].title}"?`)){
+    if(curIdx===idx){curIdx=-1;audio.pause();audio.src="";isPlaying=false;}
+    tracks.splice(idx,1);
+    saveTracks();
+    updatePlayerUI();
+    renderList();
+  }
+}
 
 audio.addEventListener("timeupdate",()=>{
   if(seeking)return;
@@ -302,15 +345,21 @@ document.getElementById("search").addEventListener("input",function(){query=this
 function openModal(){document.getElementById("modal").classList.add("open");}
 function closeModal(){document.getElementById("modal").classList.remove("open");}
 document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeModal();});
+
 function saveTrack(){
-  const ti=document.getElementById("f-title").value.trim(),ar=document.getElementById("f-artist").value.trim();
+  const ti=document.getElementById("f-title").value.trim(),ar=document.getElementById("f-artist").value.trim(),ur=document.getElementById("f-url").value.trim();
   if(!ti||!ar){alert("Ingresa título y artista");return;}
-  tracks.push({id:Date.now(),title:ti,artist:ar,genre:document.getElementById("f-genre").value,url:document.getElementById("f-url").value.trim(),fav:false});
+  if(ur&&!ur.startsWith("http")){alert("La URL debe comenzar con http:// o https://");return;}
+  tracks.push({id:Date.now(),title:ti,artist:ar,genre:document.getElementById("f-genre").value,url:ur,fav:false});
+  saveTracks();
   ["f-title","f-artist","f-url"].forEach(id=>document.getElementById(id).value="");
-  closeModal();renderList();
+  closeModal();
+  renderList();
 }
 
-renderTabs();renderList();
+loadTracks();
+renderTabs();
+renderList();
 </script>
 </body>
 </html>
