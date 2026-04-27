@@ -114,7 +114,7 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
 </head>
 <body>
 
-<!-- 1. ENCABEZADO -->
+<!-- 1. ENCABEZADO LIMPIO -->
 <header class="header">
   <div class="logo">
     <span class="logo-me">Me</span><span class="logo-tube">Tube</span>
@@ -188,6 +188,7 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
     <div class="field"><label>Artista</label><input id="f-artist" placeholder="Nombre del artista"></div>
     <div class="field"><label>Género</label>
       <select id="f-genre">
+        <option>Auto-detectar</option>
         <option>Pop</option><option>Rock</option><option>Hip-Hop</option>
         <option>Electrónica</option><option>Jazz</option><option>Reggaeton</option>
         <option>Latina</option><option>Clásica</option>
@@ -206,10 +207,32 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
 const GENRES=["Todos","Pop","Rock","Hip-Hop","Electrónica","Jazz","Reggaeton","Latina","Clásica","Favoritos"];
 const COLORS={Pop:"#6366f1",Rock:"#ff0000","Hip-Hop":"#f59e0b",Electrónica:"#06b6d4",Jazz:"#8b5cf6",Reggaeton:"#10b981",Latina:"#ec4899",Clásica:"#a78bfa"};
 const EMOJI={Pop:"🎤",Rock:"🎸","Hip-Hop":"🎧",Electrónica:"🎛",Jazz:"🎷",Reggaeton:"🔥",Latina:"💃",Clásica:"🎻"};
+
+// PALABRAS CLAVE PARA AUTO-DETECTAR GÉNERO
+const GENRE_KEYWORDS={
+  Pop:["pop","say","blinding","shape","love","sweet","baby","girl","boy","night","day","heart"],
+  Rock:["rock","bohemian","queen","guns","welcome","jungle","metal","hard","classic"],
+  "Hip-Hop":["hip-hop","rap","sicko","mode","travis","eminem","kanye","dre","drill"],
+  Electrónica:["electronic","levels","avicii","daft","skrillex","house","techno","synth"],
+  Jazz:["jazz","take","five","brubeck","miles","coltrane","bebop","blues","swing"],
+  Reggaeton:["reggaeton","calma","daddy","yankee","bad","bunny","perreo","tití"],
+  Latina:["latina","bamba","ritchie","valens","salsa","merengue","cumbia","bachata"],
+  Clásica:["classical","beethoven","mozart","bach","furioso","eliseo","symphony","concerto"]
+};
+
 const STORAGE_KEY="metube_tracks";
 
 let tracks=[],curGenre="Todos",curIdx=-1,curList=[],isPlaying=false,seeking=false,query="";
 const audio=document.getElementById("audio");
+
+// AUTO-DETECTAR GÉNERO
+function detectGenre(title,artist){
+  const text=(title+" "+artist).toLowerCase();
+  for(const [genre,keywords] of Object.entries(GENRE_KEYWORDS)){
+    if(keywords.some(kw=>text.includes(kw))) return genre;
+  }
+  return "Pop"; // Género por defecto
+}
 
 // CARGAR DATOS DEL LOCALSTORAGE
 function loadTracks(){
@@ -218,11 +241,13 @@ function loadTracks(){
     try{
       tracks=JSON.parse(saved);
     }catch(e){
-      tracks=[{id:Date.now(),title:"Soul Makossa",artist:"Manu Dibango",genre:"Latina",url:"https://archive.org/download/soul-makossa-manu-dibango-original/Soul%20Makossa%20-%20Manu%20Dibango%20%28Original%29.m4a",fav:false}];
+      const genre=detectGenre("Soul Makossa","Manu Dibango");
+      tracks=[{id:Date.now(),title:"Soul Makossa",artist:"Manu Dibango",genre:genre,url:"https://archive.org/download/soul-makossa-manu-dibango-original/Soul%20Makossa%20-%20Manu%20Dibango%20%28Original%29.m4a",fav:false}];
       saveTracks();
     }
   }else{
-    tracks=[{id:Date.now(),title:"Soul Makossa",artist:"Manu Dibango",genre:"Latina",url:"https://archive.org/download/soul-makossa-manu-dibango-original/Soul%20Makossa%20-%20Manu%20Dibango%20%28Original%29.m4a",fav:false}];
+    const genre=detectGenre("Soul Makossa","Manu Dibango");
+    tracks=[{id:Date.now(),title:"Soul Makossa",artist:"Manu Dibango",genre:genre,url:"https://archive.org/download/soul-makossa-manu-dibango-original/Soul%20Makossa%20-%20Manu%20Dibango%20%28Original%29.m4a",fav:false}];
     saveTracks();
   }
 }
@@ -350,9 +375,12 @@ function saveTrack(){
   const ti=document.getElementById("f-title").value.trim(),ar=document.getElementById("f-artist").value.trim(),ur=document.getElementById("f-url").value.trim();
   if(!ti||!ar){alert("Ingresa título y artista");return;}
   if(ur&&!ur.startsWith("http")){alert("La URL debe comenzar con http:// o https://");return;}
-  tracks.push({id:Date.now(),title:ti,artist:ar,genre:document.getElementById("f-genre").value,url:ur,fav:false});
+  let gen=document.getElementById("f-genre").value;
+  if(gen==="Auto-detectar") gen=detectGenre(ti,ar);
+  tracks.push({id:Date.now(),title:ti,artist:ar,genre:gen,url:ur,fav:false});
   saveTracks();
   ["f-title","f-artist","f-url"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("f-genre").value="Auto-detectar";
   closeModal();
   renderList();
 }
