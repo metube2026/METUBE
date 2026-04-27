@@ -7,7 +7,11 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0a0a0a;--surface:#111;--border:rgba(255,255,255,0.08);--text:#f0f0f0;--muted:rgba(255,255,255,0.4);--red:#ff0000;--red2:#cc0000}
-body{font-family:'Arial',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+html{display:block}
+html::before{content:"";display:none}
+html::after{content:"";display:none}
+body{font-family:'Arial',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;margin:0;padding:0}
+body::before{content:"";display:none}
 
 /* HEADER */
 .header{display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:68px;background:#0a0a0a;border-bottom:2px solid var(--red)}
@@ -32,7 +36,6 @@ input[type=range].prog::-webkit-slider-thumb{-webkit-appearance:none;width:13px;
 .p-fav{font-size:18px;cursor:pointer;transition:transform 0.15s;flex-shrink:0;line-height:1;background:none;border:none;color:rgba(255,255,255,0.2);padding:0}
 .p-fav:hover{transform:scale(1.2)}
 .p-fav.on{color:var(--red)}
-.p-fav.off{color:rgba(255,255,255,0.2)}
 .controls{display:flex;align-items:center;gap:8px}
 .c-btn{background:transparent;border:none;color:rgba(255,255,255,0.5);cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:color 0.15s,background 0.15s}
 .c-btn:hover{color:#fff;background:rgba(255,255,255,0.07)}
@@ -93,7 +96,7 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
 /* MODAL */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;display:none;align-items:center;justify-content:center}
 .overlay.open{display:flex}
-.modal{background:#111;border:1px solid rgba(255,255,255,0.1);border-top:3px solid var(--red);border-radius:2px;padding:1.75rem;width:340px;animation:up 0.2s ease}
+.modal{background:#111;border:1px solid rgba(255,255,255,0.1);border-top:3px solid var(--red);border-radius:2px;padding:1.75rem;width:340px;animation:up 0.2s ease;max-height:90vh;overflow-y:auto}
 @keyframes up{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
 .modal h3{font-size:0.95rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:1.25rem}
 .field{margin-bottom:12px}
@@ -107,14 +110,14 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
 .btn-save{flex:2;background:var(--red);border:none;color:#fff;padding:9px;border-radius:2px;cursor:pointer;font-size:0.8rem;font-weight:700;text-transform:uppercase;transition:background 0.15s}
 .btn-save:hover{background:var(--red2)}
 
-/* SVG ICONS */
-.play-icon{fill:white}
-.pause-icon{fill:white}
+/* TOOLTIPS */
+.tooltip{font-size:0.7rem;color:#ff6b6b;margin-top:4px;display:none}
+.tooltip.show{display:block}
 </style>
 </head>
 <body>
 
-<!-- 1. ENCABEZADO LIMPIO -->
+<!-- ENCABEZADO LIMPIO - SIN TEXTO EXTRA -->
 <header class="header">
   <div class="logo">
     <span class="logo-me">Me</span><span class="logo-tube">Tube</span>
@@ -122,7 +125,7 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
   <span class="slogan">La música que me gusta</span>
 </header>
 
-<!-- 2. REPRODUCTOR -->
+<!-- REPRODUCTOR -->
 <div class="player">
   <div class="player-inner">
     <div class="prog-row">
@@ -157,10 +160,10 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
   </div>
 </div>
 
-<!-- 3. PESTAÑAS -->
+<!-- PESTAÑAS -->
 <div class="tabs-bar" id="tabs"></div>
 
-<!-- 4. TÍTULO + BÚSQUEDA -->
+<!-- TÍTULO + BÚSQUEDA -->
 <div class="section-bar">
   <h2 id="sec-title">Todas las canciones</h2>
   <div class="search-box">
@@ -171,7 +174,7 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
   </div>
 </div>
 
-<!-- 5. LISTA -->
+<!-- LISTA -->
 <div class="track-list" id="track-list"></div>
 
 <!-- FAB -->
@@ -194,7 +197,11 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
         <option>Latina</option><option>Clásica</option>
       </select>
     </div>
-    <div class="field"><label>URL de audio (.mp3 / .ogg / .m4a)</label><input id="f-url" placeholder="https://..."></div>
+    <div class="field">
+      <label>URL de audio (.mp3 / .m4a / .ogg)</label>
+      <input id="f-url" placeholder="https://archive.org/download/...">
+      <div class="tooltip" id="url-tooltip"></div>
+    </div>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
       <button class="btn-save" onclick="saveTrack()">Guardar</button>
@@ -202,21 +209,21 @@ input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;h
   </div>
 </div>
 
-<audio id="audio"></audio>
+<audio id="audio" crossorigin="anonymous"></audio>
+
 <script>
 const GENRES=["Todos","Pop","Rock","Hip-Hop","Electrónica","Jazz","Reggaeton","Latina","Clásica","Favoritos"];
 const COLORS={Pop:"#6366f1",Rock:"#ff0000","Hip-Hop":"#f59e0b",Electrónica:"#06b6d4",Jazz:"#8b5cf6",Reggaeton:"#10b981",Latina:"#ec4899",Clásica:"#a78bfa"};
 const EMOJI={Pop:"🎤",Rock:"🎸","Hip-Hop":"🎧",Electrónica:"🎛",Jazz:"🎷",Reggaeton:"🔥",Latina:"💃",Clásica:"🎻"};
 
-// PALABRAS CLAVE PARA AUTO-DETECTAR GÉNERO
 const GENRE_KEYWORDS={
   Pop:["pop","say","blinding","shape","love","sweet","baby","girl","boy","night","day","heart"],
-  Rock:["rock","bohemian","queen","guns","welcome","jungle","metal","hard","classic"],
+  Rock:["rock","bohemian","queen","guns","welcome","jungle","metal","hard","classic","nasty","zapata"],
   "Hip-Hop":["hip-hop","rap","sicko","mode","travis","eminem","kanye","dre","drill"],
   Electrónica:["electronic","levels","avicii","daft","skrillex","house","techno","synth"],
   Jazz:["jazz","take","five","brubeck","miles","coltrane","bebop","blues","swing"],
   Reggaeton:["reggaeton","calma","daddy","yankee","bad","bunny","perreo","tití"],
-  Latina:["latina","bamba","ritchie","valens","salsa","merengue","cumbia","bachata"],
+  Latina:["latina","bamba","ritchie","valens","salsa","merengue","cumbia","bachata","makossa","manu","dibango"],
   Clásica:["classical","beethoven","mozart","bach","furioso","eliseo","symphony","concerto"]
 };
 
@@ -225,16 +232,14 @@ const STORAGE_KEY="metube_tracks";
 let tracks=[],curGenre="Todos",curIdx=-1,curList=[],isPlaying=false,seeking=false,query="";
 const audio=document.getElementById("audio");
 
-// AUTO-DETECTAR GÉNERO
 function detectGenre(title,artist){
   const text=(title+" "+artist).toLowerCase();
   for(const [genre,keywords] of Object.entries(GENRE_KEYWORDS)){
     if(keywords.some(kw=>text.includes(kw))) return genre;
   }
-  return "Pop"; // Género por defecto
+  return "Pop";
 }
 
-// CARGAR DATOS DEL LOCALSTORAGE
 function loadTracks(){
   const saved=localStorage.getItem(STORAGE_KEY);
   if(saved){
@@ -252,7 +257,6 @@ function loadTracks(){
   }
 }
 
-// GUARDAR EN LOCALSTORAGE
 function saveTracks(){
   localStorage.setItem(STORAGE_KEY,JSON.stringify(tracks));
 }
@@ -299,20 +303,33 @@ function renderList(){
 function setGenre(g){curGenre=g;renderTabs();renderList();}
 
 function playAt(i){
-  const t=curList[i];curIdx=tracks.indexOf(t);
-  if(t.url){audio.src=t.url;audio.play().catch(()=>{});isPlaying=true;}else{audio.pause();audio.src="";isPlaying=false;}
-  updatePlayerUI();renderList();
+  const t=curList[i];
+  curIdx=tracks.indexOf(t);
+  if(!t.url){
+    alert("Esta canción no tiene URL de audio asignada");
+    return;
+  }
+  audio.src=t.url;
+  audio.play().catch(err=>{
+    console.error("Error al reproducir:",err);
+    alert("No se puede reproducir esta canción. Verifica que la URL sea correcta.");
+  });
+  isPlaying=true;
+  updatePlayerUI();
+  renderList();
 }
 
 function updatePlayerUI(){
-  const t=tracks[curIdx];if(!t)return;
+  const t=tracks[curIdx];
+  if(!t)return;
   const col=COLORS[t.genre]||"#ff0000";
   document.getElementById("p-art").style.background=col+"22";
   document.getElementById("p-art").textContent=EMOJI[t.genre]||"🎵";
   document.getElementById("p-title").textContent=t.title;
   document.getElementById("p-artist").textContent=t.artist;
   const pf=document.getElementById("p-fav");
-  pf.textContent=t.fav?"♥":"♡";pf.className="p-fav "+(t.fav?"on":"off");
+  pf.textContent=t.fav?"♥":"♡";
+  pf.className="p-fav "+(t.fav?"on":"off");
   updatePlayButton();
 }
 
@@ -330,8 +347,10 @@ function updatePlayButton(){
 
 function togglePlay(){
   if(curIdx<0){if(tracks.length)playAt(0);return;}
-  if(audio.src&&audio.src!==location.href){isPlaying?audio.pause():audio.play().catch(()=>{});isPlaying=!isPlaying;}
-  else isPlaying=!isPlaying;
+  if(audio.src){
+    if(isPlaying){audio.pause();}else{audio.play().catch(err=>console.error("Error:",err));}
+    isPlaying=!isPlaying;
+  }else{isPlaying=!isPlaying;}
   updatePlayButton();
   renderList();
 }
@@ -359,7 +378,12 @@ audio.addEventListener("timeupdate",()=>{
   document.getElementById("cur").textContent=fmt(audio.currentTime);
   document.getElementById("dur").textContent=fmt(audio.duration);
 });
+
 audio.addEventListener("ended",()=>nextTrack());
+
+audio.addEventListener("error",()=>{
+  console.error("Error de audio: URL puede no ser accesible");
+});
 
 const prog=document.getElementById("prog");
 prog.addEventListener("mousedown",()=>seeking=true);
@@ -382,12 +406,28 @@ function saveTrack(){
   ["f-title","f-artist","f-url"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("f-genre").value="Auto-detectar";
   closeModal();
+  renderTabs();
   renderList();
 }
 
 loadTracks();
 renderTabs();
 renderList();
+
+// LIMPIAR CUALQUIER TEXTO NO DESEADO QUE APAREZCA ANTES DEL HEADER
+document.addEventListener('DOMContentLoaded',function(){
+  const body=document.body;
+  const firstChild=body.firstChild;
+  if(firstChild && firstChild.nodeType===3 && firstChild.textContent.trim()){
+    firstChild.remove();
+  }
+  const allNodes=Array.from(body.childNodes);
+  allNodes.forEach(node=>{
+    if(node.nodeType===3 && node.textContent.trim() && node!==document.querySelector('.header')){
+      if(body.firstChild===node) node.remove();
+    }
+  });
+});
 </script>
 </body>
 </html>
